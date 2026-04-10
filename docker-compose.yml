@@ -1,0 +1,29 @@
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - NOTIFY_REDIS_URL=redis://redis:6379
+      - NOTIFY_DB_PATH=/data/notifications.db
+      - NOTIFY_SIMULATOR_FAILURE_RATE=0.02
+      - NOTIFY_SIMULATOR_LATENCY_MS=30
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - notify-data:/data
+    command: ["notify", "start", "--host", "0.0.0.0", "--port", "8000"]
+
+volumes:
+  notify-data:

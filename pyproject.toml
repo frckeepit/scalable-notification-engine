@@ -1,0 +1,79 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "scalable-notification-engine"
+version = "0.1.0"
+description = "A scalable, event-driven mobile push notification engine with production reliability patterns"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [
+    { name = "Ruochen Fang", email = "david.fangruochen@gmail.com" },
+]
+keywords = ["notifications", "push", "apns", "fcm", "mobile", "scalable", "event-driven"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Libraries",
+    "Topic :: System :: Networking",
+]
+dependencies = [
+    "pydantic>=2.0,<3.0",
+    "pydantic-settings>=2.0",
+    "typer>=0.9",
+    "rich>=13.0",
+    "fastapi>=0.100",
+    "uvicorn[standard]>=0.20",
+    "httpx>=0.24",
+    "sse-starlette>=1.6",
+]
+
+[project.optional-dependencies]
+providers = [
+    "PyJWT>=2.8",
+    "cryptography>=41.0",
+]
+redis = [
+    "redis[hiredis]>=5.0",
+]
+all = [
+    "scalable-notification-engine[providers,redis]",
+]
+dev = [
+    "pytest>=7.0",
+    "pytest-cov>=4.0",
+    "pytest-asyncio>=0.21",
+    "ruff>=0.1",
+]
+
+[project.scripts]
+notify = "notification_engine.cli:app"
+
+[project.urls]
+Homepage = "https://github.com/frckeepit/scalable-notification-engine"
+Repository = "https://github.com/frckeepit/scalable-notification-engine"
+Issues = "https://github.com/frckeepit/scalable-notification-engine/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/notification_engine"]
+
+[tool.ruff]
+src = ["src"]
+line-length = 140
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+markers = [
+    "integration: marks integration tests requiring Redis",
+]
